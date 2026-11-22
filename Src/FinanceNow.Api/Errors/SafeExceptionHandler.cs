@@ -1,0 +1,36 @@
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FinanceNow.Api.Errors;
+
+public sealed class SafeExceptionHandler(
+    ILogger<SafeExceptionHandler> logger,
+    IProblemDetailsService problemDetailsService) : IExceptionHandler
+{
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext,
+        Exception exception,
+        CancellationToken cancellationToken)
+    {
+        logger.LogError(
+            "Falha inesperada ao processar {Method} {Path}. Tipo: {ExceptionType}; HResult: {HResult}; StackTrace: {StackTrace}",
+            httpContext.Request.Method,
+            httpContext.Request.Path,
+            exception.GetType().FullName,
+            exception.HResult,
+            exception.StackTrace);
+
+        httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        var problem = new ProblemDetails
+        {
+            Status = StatusCodes.Status500InternalServerError,
+            Title = "Não foi possível concluir a operação."
+        };
+
+        return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = httpContext,
+            ProblemDetails = problem
+        });
+    }
+}

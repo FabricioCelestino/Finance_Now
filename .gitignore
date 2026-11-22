@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.user
+*.suo
+packages/
+TestResults/
+**/TestResults/
+*.log
+.env
+.env.*
+*.mdf
+*.ldf
+.DS_Store
+Thumbs.db
