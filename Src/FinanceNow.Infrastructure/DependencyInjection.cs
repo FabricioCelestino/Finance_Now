@@ -31,6 +31,19 @@ public static class DependencyInjection
                 sqlServer => sqlServer.UseCompatibilityLevel(150)));
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ITransactionRepository, TransactionRepository>();
+        services.AddIdentityCore<FinanceNowIdentityUser>(options =>
+        {
+            options.User.RequireUniqueEmail = true;
+
+            // Registration policy is enforced by the Application using Unicode scalars.
+            options.Password.RequiredLength = 1;
+            options.Password.RequiredUniqueChars = 0;
+            options.Password.RequireDigit = false;
+            options.Password.RequireLowercase = false;
+            options.Password.RequireUppercase = false;
+            options.Password.RequireNonAlphanumeric = false;
+        }).AddEntityFrameworkStores<FinanceNowDbContext>();
+        services.AddScoped<IUserRegistrationStore, IdentityUserRegistrationStore>();
         return services;
     }
 }

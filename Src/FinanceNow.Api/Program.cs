@@ -4,8 +4,11 @@ using System.Globalization;
 using FinanceNow.Api.Errors;
 using FinanceNow.Api.Contracts.Categories;
 using FinanceNow.Api.Contracts.Transactions;
+using FinanceNow.Api.Contracts.Users;
+using FinanceNow.Api.Controllers;
 using FinanceNow.Application.Categories;
 using FinanceNow.Application.Transactions;
+using FinanceNow.Application.Users;
 using FinanceNow.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi;
@@ -23,9 +26,18 @@ builder.Services
         options.JsonSerializerOptions.PropertyNameCaseInsensitive = false;
         options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict;
         options.JsonSerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
+    })
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        var defaultResponse = options.InvalidModelStateResponseFactory;
+        options.InvalidModelStateResponseFactory = context =>
+            context.ActionDescriptor.AttributeRouteInfo?.Name == UsersController.CreateRouteName
+                ? RegistrationProblems.AsJsonResult(RegistrationProblems.UnreadableBody())
+                : defaultResponse(context);
     });
 builder.Services.AddOpenApi(options =>
 {
+    options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_1;
     options.AddSchemaTransformer((schema, context, _) =>
     {
         if (context.JsonTypeInfo.Type == typeof(CreateTransactionRequest))
@@ -53,6 +65,14 @@ builder.Services.AddOpenApi(options =>
             ConfigureString(schema, "descricao");
             ConfigureType(schema, "tipo");
         }
+        else if (context.JsonTypeInfo.Type == typeof(RegisterUserRequest))
+        {
+            RegistrationOpenApi.ConfigureRequest(schema);
+        }
+        else if (context.JsonTypeInfo.Type == typeof(UserCreatedResponse))
+        {
+            RegistrationOpenApi.RequireAllProperties(schema);
+        }
         else if (context.JsonTypeInfo.Type == typeof(ProblemDetails) ||
                  context.JsonTypeInfo.Type == typeof(ValidationProblemDetails))
         {
@@ -68,6 +88,11 @@ builder.Services.AddOpenApi(options =>
 
     options.AddOperationTransformer((operation, context, _) =>
     {
+        if (context.Description.ActionDescriptor.AttributeRouteInfo?.Name == UsersController.CreateRouteName)
+        {
+            RegistrationOpenApi.ConfigureOperation(operation);
+        }
+
         if (context.Description.HttpMethod == HttpMethods.Post &&
             context.Description.RelativePath == "api/transacoes" &&
             operation.Responses is not null &&
@@ -89,10 +114,12 @@ builder.Services.AddOpenApi(options =>
 builder.Services.AddScoped<CreateFinancialTransactionHandler>();
 builder.Services.AddScoped<GetFinancialTransactionByIdHandler>();
 builder.Services.AddScoped<ListCategoriesQueryHandler>();
+builder.Services.AddScoped<RegisterUserHandler>();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 app.UseExceptionHandler();
+app.Use(RegistrationRequestMedia.EnforceAsync);
 app.MapOpenApi();
 app.MapControllers();
 app.Run();

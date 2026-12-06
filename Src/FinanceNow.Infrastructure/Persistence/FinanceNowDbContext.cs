@@ -1,16 +1,46 @@
 using FinanceNow.Domain.Categories;
 using FinanceNow.Domain.Transactions;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace FinanceNow.Infrastructure.Persistence;
 
-public sealed class FinanceNowDbContext(DbContextOptions<FinanceNowDbContext> options) : DbContext(options)
+public sealed class FinanceNowDbContext(DbContextOptions<FinanceNowDbContext> options)
+    : IdentityUserContext<FinanceNowIdentityUser, Guid>(options)
 {
+    internal const string UniqueEmailIndex = "UX_AspNetUsers_NormalizedEmail";
+
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<FinancialTransaction> FinancialTransactions => Set<FinancialTransaction>();
 
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        base.OnConfiguring(optionsBuilder);
+        // SQL Server error messages can include the rejected key value.
+        // The API exception handler logs safe metadata for unexpected failures.
+        optionsBuilder.ConfigureWarnings(warnings => warnings.Ignore(
+            RelationalEventId.CommandError,
+            CoreEventId.SaveChangesFailed,
+            CoreEventId.QueryIterationFailed));
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<FinanceNowIdentityUser>(user =>
+        {
+            user.Property(value => value.FirstName).HasMaxLength(60).IsRequired();
+            user.Property(value => value.LastName).HasMaxLength(60).IsRequired();
+            user.Property(value => value.PhoneNumber).HasMaxLength(14).IsRequired();
+            user.Property(value => value.Email).HasMaxLength(100).IsRequired();
+            user.Property(value => value.NormalizedEmail)
+                .HasMaxLength(256)
+                .UseCollation("Latin1_General_100_BIN2")
+                .IsRequired();
+            user.HasIndex(value => value.NormalizedEmail).HasDatabaseName(UniqueEmailIndex).IsUnique();
+        });
+
         modelBuilder.Entity<Category>(category =>
         {
             category.ToTable("Categories", table =>

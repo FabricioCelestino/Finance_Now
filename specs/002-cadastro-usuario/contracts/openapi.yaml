@@ -1,0 +1,142 @@
+openapi: 3.1.0
+info:
+  title: FinanceNow - Cadastro de usuário
+  version: 1.0.0
+paths:
+  /api/usuarios:
+    post:
+      operationId: CadastrarUsuario
+      summary: Cria uma conta de usuário.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CadastroUsuario'
+      responses:
+        '201':
+          description: Conta criada.
+          headers:
+            Location:
+              required: true
+              description: URI relativa de identificação da conta no formato /api/usuarios/{id}.
+              schema:
+                type: string
+                format: uri-reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioCriado'
+        '400':
+          description: Cadastro inválido, corpo malformado ou e-mail já cadastrado.
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Problema'
+                  - type: object
+                    required: [errors]
+                    properties:
+                      status:
+                        const: 400
+                      errors:
+                        type: object
+                        minProperties: 1
+                        propertyNames:
+                          enum: [primeiroNome, sobrenome, telefoneCelular, email, senha, body]
+                        additionalProperties:
+                          type: array
+                          minItems: 1
+                          items:
+                            type: string
+                        description: body identifica um erro geral no JSON ou no formato da entrada.
+              example:
+                type: /problems/invalid-registration
+                title: Cadastro inválido.
+                status: 400
+                errors:
+                  email:
+                    - E-mail já cadastrado.
+        '415':
+          description: Tipo de mídia incompatível. Envie application/json.
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Problema'
+                  - properties:
+                      status:
+                        const: 415
+              example:
+                type: /problems/unsupported-media-type
+                title: Tipo de mídia incompatível.
+                status: 415
+        '500':
+          description: Falha inesperada com mensagem genérica. A resposta usa application/problem+json mesmo quando o cabeçalho Accept solicita um tipo incompatível, como text/plain.
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Problema'
+                  - properties:
+                      status:
+                        const: 500
+              example:
+                type: /problems/internal-error
+                title: Não foi possível concluir a operação.
+                status: 500
+components:
+  schemas:
+    CadastroUsuario:
+      type: object
+      additionalProperties: false
+      required: [primeiroNome, sobrenome, telefoneCelular, email, senha]
+      properties:
+        primeiroNome:
+          type: string
+          description: De 1 a 30 letras após NFC, inclusive acentuadas.
+        sobrenome:
+          type: string
+          description: De 1 a 30 letras após NFC, inclusive acentuadas.
+        telefoneCelular:
+          type: string
+          minLength: 14
+          maxLength: 14
+          pattern: '^\+55[0-9]{11}$'
+          description: DDI +55, DDD brasileiro válido e nove dígitos locais de celular.
+        email:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Endereço sintaticamente válido sem espaços em branco e único sem distinção de caixa.
+        senha:
+          type: string
+          minLength: 15
+          maxLength: 25
+          writeOnly: true
+          description: Exige maiúscula, minúscula, algarismo e pontuação ou símbolo. Espaço em branco é inválido. Comparar primeiro nome e sobrenome como trechos contíguos, ignorando caixa e acentos.
+    UsuarioCriado:
+      type: object
+      additionalProperties: false
+      required: [id]
+      properties:
+        id:
+          type: string
+          format: uuid
+    Problema:
+      type: object
+      required: [type, title, status]
+      description: Problem Details conforme a RFC 9457, com mensagens controladas e sem dados pessoais ou de diagnóstico interno.
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference

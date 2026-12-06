@@ -1,0 +1,8 @@
+# Use this workspace to collaborate
+workspace:
+  id: e92c6cd3-1136-4354-8e33-d289cf31de4d
+
+localResources:
+  specs:
+    - ../specs/001-cadastro-transacao-financeira/contracts/openapi.yaml
+    - ../specs/002-cadastro-usuario/contracts/openapi.yaml

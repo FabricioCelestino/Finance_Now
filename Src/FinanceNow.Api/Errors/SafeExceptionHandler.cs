@@ -21,16 +21,27 @@ public sealed class SafeExceptionHandler(
             exception.StackTrace);
 
         httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
-        var problem = new ProblemDetails
-        {
-            Status = StatusCodes.Status500InternalServerError,
-            Title = "Não foi possível concluir a operação."
-        };
+        var isRegistration = RegistrationProblems.IsRegistrationRequest(httpContext);
+        var problem = CreateProblem(isRegistration);
 
-        return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+        if (await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,
             ProblemDetails = problem
-        });
+        }))
+            return true;
+
+        if (!isRegistration)
+            return false;
+
+        await RegistrationProblems.WriteAsync(httpContext, problem, cancellationToken);
+        return true;
     }
+
+    internal static ProblemDetails CreateProblem(bool isRegistration) => new()
+    {
+        Status = StatusCodes.Status500InternalServerError,
+        Title = "Não foi possível concluir a operação.",
+        Type = isRegistration ? RegistrationProblems.InternalErrorType : null
+    };
 }
