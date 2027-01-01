@@ -23,4 +23,4 @@ jobs:
       - name: Build
         run: dotnet build FinanceNow.sln --no-restore --configuration Release
       - name: Test
-        run: dotnet test --no-build --verbosity normal
+        run: dotnet test FinanceNow.sln --no-build --verbosity normal
