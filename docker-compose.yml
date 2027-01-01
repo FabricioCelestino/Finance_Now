@@ -1,0 +1,31 @@
+services:
+  financenow.api:
+    image: ${DOCKER_REGISTRY-}financenowapi
+    build:
+      context: .
+      dockerfile: Src/FinanceNow.Api/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - AsPNETCORE_URLS=http://+:8080;http://+:8081
+      - ConnectionStrings__FinanceNow=${DB_CONNECTION_STRING:?required}
+    depends_on:
+      - sqlserver
+        
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    restart: unless-stopped
+
+  sqlserver:
+      image: mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-26.04-preview
+      environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_PID=Developer
+      - MSSQL_SA_PASSWORD=${MSSQL_SA_PASSWORD:?required}
+      volumes:
+      - sqlserver-data:/var/opt/mssql
+      restart: unless-stopped
+  
+volumes:
+  sqlserver-data:
+          

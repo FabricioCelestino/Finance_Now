@@ -1,0 +1,25 @@
+# Por padrão, exclui todo o repositório do contexto de build.
+**
+
+# SDK e projetos usados pelo Dockerfile da API.
+!global.json
+!Directory.Build.props
+!Src/FinanceNow.Api/FinanceNow.Api.csproj
+!Src/FinanceNow.Application/FinanceNow.Application.csproj
+!Src/FinanceNow.Domain/FinanceNow.Domain.csproj
+!Src/FinanceNow.Infrastructure/FinanceNow.Infrastructure.csproj
+
+# Fontes da aplicação, incluindo as migrations do EF Core.
+!Src/FinanceNow.Api/**/*.cs
+!Src/FinanceNow.Application/**/*.cs
+!Src/FinanceNow.Domain/**/*.cs
+!Src/FinanceNow.Infrastructure/**/*.cs
+
+# Mantenha estas exclusões depois das exceções de código-fonte.
+**/[Bb]in/**
+**/[Oo]bj/**
+**/TestResults/**
+**/artifacts/**
+**/publish/**
+**/.*
+**/.*/**

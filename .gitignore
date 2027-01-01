@@ -1,16 +1,54 @@
-**/bin/
-**/obj/
+# Compilação, publicação e diagnósticos do .NET
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+packages/
+*.nupkg
+*.snupkg
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+*.binlog
+*.log
+
+# Preferências locais da IDE e do sistema
 .vs/
 .idea/
 *.user
 *.suo
-packages/
-TestResults/
-**/TestResults/
-*.log
-.env
-.env.*
-*.mdf
-*.ldf
 .DS_Store
 Thumbs.db
+
+# Configuração privada. O modelo da raiz deve conter apenas exemplos.
+.env
+.env.*
+!/.env.example
+appsettings.[Ll]ocal.json
+appsettings.*.[Ll]ocal.json
+secrets.json
+http-client.private.env.json
+.aws/
+.ssh/
+.docker/config.json
+
+# Chaves, certificados privados e perfis de publicação
+*.key
+*.pem
+*.pfx
+*.p12
+*.snk
+*.pubxml
+*.publishsettings
+
+# Arquivos de dados e backups do SQL Server
+*.mdf
+*.ndf
+*.ldf
+*.bak
+*.bacpac
+
+# Exportações locais do Postman podem conter tokens e senhas
+*.postman_environment.json
+*.postman_globals.json
