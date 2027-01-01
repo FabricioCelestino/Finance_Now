@@ -19,7 +19,7 @@ jobs:
         with:
           dotnet-version: '11.0.x'
       - name: Restore dependencies
-        run: dotnet restore
+        run: dotnet restore FinanceNow.sln
       - name: Build
         run: dotnet build --no-restore --configuration Release
       - name: Test
