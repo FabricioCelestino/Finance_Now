@@ -22,5 +22,7 @@ jobs:
         run: dotnet restore FinanceNow.sln
       - name: Build
         run: dotnet build FinanceNow.sln --no-restore --configuration Release
+        env:
+          ConnectionStrings__FinanceNow: ${{secrets.DATABASE}}
       - name: Test
         run: dotnet test FinanceNow.sln --no-build --verbosity normal --configuration Release
